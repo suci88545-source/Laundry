@@ -8,10 +8,6 @@ Route::get('/', function () {
     return view('dashboard');
 })->name('dashboard');
 
-// Daftar Pesanan Laundry
-Route::get('/pesanan', [LaundryController::class, 'index'])
-    ->name('pesanan.index');
-
-// Detail Pesanan Laundry
-Route::get('/pesanan/{id}', [LaundryController::class, 'show'])
-    ->name('pesanan.show');
+// Resource Route Pesanan Laundry
+Route::resource('pesanan', LaundryController::class)
+    ->parameters(['pesanan' => 'id']);

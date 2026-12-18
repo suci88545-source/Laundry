@@ -5,7 +5,7 @@
 <div class="container">
     <h1>Detail Pesanan Laundry</h1>
 
-    <table class="table table-bordered">
+    <table border="1" cellpadding="8" cellspacing="0">
         <tr>
             <th>Kode Transaksi</th>
             <td>{{ $pesanan->kode_transaksi }}</td>
@@ -56,6 +56,10 @@
         </tr>
     </table>
 
+    <br>
+
     <a href="{{ route('pesanan.index') }}">Kembali ke Daftar Pesanan</a>
+    |
+    <a href="{{ route('pesanan.edit', $pesanan->id) }}">Edit Pesanan</a>
 </div>
 @endsection
