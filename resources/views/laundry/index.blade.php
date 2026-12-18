@@ -1,13 +1,19 @@
 
 @extends('layouts.app')
 
+@section('title', 'Daftar Pesanan Laundry')
+
 @section('content')
+
 <div class="container">
     <h1>Daftar Pesanan Laundry</h1>
 
-    <a href="{{ route('pesanan.create') }}">
-        + Tambah Pesanan
-    </a>
+    {{-- Tombol Tambah: Admin dan Owner --}}
+    @can('create-orders')
+        <a href="{{ route('pesanan.create') }}">
+            + Tambah Pesanan
+        </a>
+    @endcan
 
     <br><br>
 
@@ -42,39 +48,85 @@
                     <td>{{ $item->nama_petugas }}</td>
                     <td>{{ $item->paket }}</td>
                     <td>{{ $item->berat }} kg</td>
-                    <td>Rp {{ number_format($item->total, 0, ',', '.') }}</td>
+                    <td>
+                        Rp {{ number_format($item->total, 0, ',', '.') }}
+                    </td>
                     <td>{{ $item->status_pembayaran }}</td>
                     <td>{{ $item->status_cucian }}</td>
+
                     <td>
+                        {{-- Detail: Admin dan Owner --}}
                         <a href="{{ route('pesanan.show', $item->id) }}">
                             Detail
                         </a>
 
-                        |
 
-                        <a href="{{ route('pesanan.edit', $item->id) }}">
-                            Edit
-                        </a>
+{{-- Form update status: Admin dan Owner --}}
+@can('update-order-status')
+    <form action="{{ route('pesanan.status.update', $item->id) }}"
+          method="POST"
+          style="margin-top: 8px;">
+        @csrf
+        @method('PUT')
 
-                        |
+        <select name="status_cucian" required>
+            <option value="Menunggu"
+                {{ $item->status_cucian == 'Menunggu' ? 'selected' : '' }}>
+                Menunggu
+            </option>
 
-                        <form action="{{ route('pesanan.destroy', $item->id) }}"
-                              method="POST"
-                              style="display: inline;"
-                              onsubmit="return confirm('Yakin ingin menghapus pesanan ini?')">
-                            @csrf
-                            @method('DELETE')
+            <option value="Diproses"
+                {{ $item->status_cucian == 'Diproses' ? 'selected' : '' }}>
+                Diproses
+            </option>
 
-                            <button type="submit">Hapus</button>
-                        </form>
+            <option value="Selesai"
+                {{ $item->status_cucian == 'Selesai' ? 'selected' : '' }}>
+                Selesai
+            </option>
+
+            <option value="Sudah Diambil"
+                {{ $item->status_cucian == 'Sudah Diambil' ? 'selected' : '' }}>
+                Sudah Diambil
+            </option>
+        </select>
+
+        <button type="submit">Update Status</button>
+    </form>
+@endcan
+
+
+                        {{-- Edit dan Hapus: Owner saja --}}
+                        @can('manage-orders')
+                            |
+                            <a href="{{ route('pesanan.edit', $item->id) }}">
+                                Edit
+                            </a>
+
+                            |
+
+                            <form action="{{ route('pesanan.destroy', $item->id) }}"
+                                  method="POST"
+                                  style="display: inline;"
+                                  onsubmit="return confirm('Yakin ingin menghapus pesanan ini?')">
+                                @csrf
+                                @method('DELETE')
+
+                                <button type="submit">Hapus</button>
+                            </form>
+                        @endcan
                     </td>
                 </tr>
+
             @empty
                 <tr>
-                    <td colspan="10">Belum ada pesanan laundry.</td>
+                    <td colspan="10">
+                        Belum ada pesanan laundry.
+                    </td>
                 </tr>
             @endforelse
         </tbody>
     </table>
 </div>
+
 @endsection

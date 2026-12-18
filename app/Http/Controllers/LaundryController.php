@@ -1,3 +1,4 @@
+
 <?php
 
 namespace App\Http\Controllers;
@@ -19,12 +20,16 @@ class LaundryController extends Controller
     // Menampilkan form tambah pesanan
     public function create()
     {
+        $this->authorize('create-orders');
+
         return view('laundry.create');
     }
 
     // Menyimpan pesanan baru
     public function store(Request $request)
     {
+        $this->authorize('create-orders');
+
         $validated = $request->validate([
             'nama_pelanggan' => 'required|string|max:255',
             'nama_petugas' => 'required|string|max:255',
@@ -73,17 +78,21 @@ class LaundryController extends Controller
         return view('laundry.show', compact('pesanan'));
     }
 
-    // Menampilkan form edit
+    // Menampilkan form edit khusus Owner
     public function edit($id)
     {
+        $this->authorize('manage-orders');
+
         $pesanan = LaundryOrder::findOrFail($id);
 
         return view('laundry.edit', compact('pesanan'));
     }
 
-    // Memperbarui pesanan
+    // Memperbarui seluruh data pesanan khusus Owner
     public function update(Request $request, $id)
     {
+        $this->authorize('manage-orders');
+
         $pesanan = LaundryOrder::findOrFail($id);
 
         $validated = $request->validate([
@@ -100,8 +109,7 @@ class LaundryController extends Controller
         $tanggalPembayaran = null;
 
         if ($validated['status_pembayaran'] === 'Lunas') {
-            $tanggalPembayaran = $pesanan->tanggal_pembayaran
-                ?? now();
+            $tanggalPembayaran = $pesanan->tanggal_pembayaran ?? now();
         }
 
         $estimasiSelesai = null;
@@ -127,9 +135,31 @@ class LaundryController extends Controller
             ->with('success', 'Pesanan laundry berhasil diperbarui.');
     }
 
-    // Menghapus pesanan
+    // Memperbarui status cucian khusus Admin dan Owner
+    public function updateStatus(Request $request, $id)
+    {
+        $this->authorize('update-order-status');
+
+        $pesanan = LaundryOrder::findOrFail($id);
+
+        $validated = $request->validate([
+            'status_cucian' => 'required|in:Menunggu,Diproses,Selesai,Sudah Diambil',
+        ]);
+
+        // Hanya kolom status_cucian yang diperbarui
+        $pesanan->update([
+            'status_cucian' => $validated['status_cucian'],
+        ]);
+
+        return redirect()->route('pesanan.index')
+            ->with('success', 'Status cucian berhasil diperbarui.');
+    }
+
+    // Menghapus pesanan khusus Owner
     public function destroy($id)
     {
+        $this->authorize('manage-orders');
+
         $pesanan = LaundryOrder::findOrFail($id);
         $pesanan->delete();
 

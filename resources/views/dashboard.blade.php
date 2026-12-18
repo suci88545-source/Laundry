@@ -14,6 +14,25 @@
         transaksi, pembayaran, dan status cucian pelanggan.
     </p>
 
+    @auth
+        <div>
+            <h3>Informasi Akun</h3>
+
+            <p>
+                Nama: {{ Auth::user()->name }}
+            </p>
+
+            <p>
+                Role: {{ ucfirst(Auth::user()->role) }}
+            </p>
+
+            <form method="POST" action="{{ route('logout') }}">
+                @csrf
+                <button type="submit">Logout</button>
+            </form>
+        </div>
+    @endauth
+
     <h3>Menu Utama</h3>
 
     <ul>
@@ -23,5 +42,13 @@
             </a>
         </li>
     </ul>
+
+    @can('create-orders')
+        <p>
+            <a href="{{ route('pesanan.create') }}">
+                + Tambah Pesanan
+            </a>
+        </p>
+    @endcan
 
 @endsection
