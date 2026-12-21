@@ -16,7 +16,9 @@
         </div>
     @endif
 
-    <form action="{{ route('pesanan.store') }}" method="POST">
+    <form action="{{ route('pesanan.store') }}"
+          method="POST"
+          enctype="multipart/form-data">
         @csrf
 
         <div>
@@ -59,6 +61,27 @@
                 </option>
             </select>
             @error('paket')
+                <p style="color: red">{{ $message }}</p>
+            @enderror
+        </div>
+
+        <br>
+
+        {{-- Kategori Laundry --}}
+        <div>
+            <label>Kategori Laundry</label><br>
+            <select name="category_id">
+                <option value="">-- Pilih Kategori --</option>
+
+                @foreach ($categories as $category)
+                    <option value="{{ $category->id }}"
+                        {{ old('category_id') == $category->id ? 'selected' : '' }}>
+                        {{ $category->nama }}
+                    </option>
+                @endforeach
+            </select>
+
+            @error('category_id')
                 <p style="color: red">{{ $message }}</p>
             @enderror
         </div>
@@ -144,6 +167,24 @@
             <label>Keterangan</label><br>
             <textarea name="keterangan" rows="4">{{ old('keterangan') }}</textarea>
             @error('keterangan')
+                <p style="color: red">{{ $message }}</p>
+            @enderror
+        </div>
+
+        <br>
+
+        {{-- Upload Lampiran --}}
+        <div>
+            <label>Lampiran Foto / PDF</label><br>
+            <input type="file"
+                   name="lampiran"
+                   accept=".jpg,.jpeg,.png,.pdf">
+
+            <small>
+                Format JPG, JPEG, PNG, atau PDF. Maksimal 5 MB.
+            </small>
+
+            @error('lampiran')
                 <p style="color: red">{{ $message }}</p>
             @enderror
         </div>

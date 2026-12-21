@@ -1,6 +1,8 @@
 
 @extends('layouts.app')
 
+@section('title', 'Detail Pesanan Laundry')
+
 @section('content')
 <div class="container">
     <h1>Detail Pesanan Laundry</h1>
@@ -21,6 +23,10 @@
         <tr>
             <th>Nama Petugas</th>
             <td>{{ $pesanan->nama_petugas }}</td>
+        </tr>
+        <tr>
+            <th>Kategori</th>
+            <td>{{ $pesanan->category->nama ?? '-' }}</td>
         </tr>
         <tr>
             <th>Paket</th>
@@ -54,12 +60,31 @@
             <th>Keterangan</th>
             <td>{{ $pesanan->keterangan ?? '-' }}</td>
         </tr>
+        <tr>
+            <th>Lampiran</th>
+            <td>
+                @if ($pesanan->lampiran)
+                    <a href="{{ asset('storage/' . $pesanan->lampiran) }}" target="_blank">
+                        Lihat Lampiran
+                    </a>
+                @else
+                    Tidak ada lampiran
+                @endif
+            </td>
+        </tr>
     </table>
 
     <br>
 
-    <a href="{{ route('pesanan.index') }}">Kembali ke Daftar Pesanan</a>
-    |
-    <a href="{{ route('pesanan.edit', $pesanan->id) }}">Edit Pesanan</a>
+    <a href="{{ route('pesanan.index') }}">
+        Kembali ke Daftar Pesanan
+    </a>
+
+    @can('manage-orders')
+        |
+        <a href="{{ route('pesanan.edit', $pesanan->id) }}">
+            Edit Pesanan
+        </a>
+    @endcan
 </div>
 @endsection

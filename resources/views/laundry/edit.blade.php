@@ -16,7 +16,9 @@
         </div>
     @endif
 
-    <form action="{{ route('pesanan.update', $pesanan->id) }}" method="POST">
+    <form action="{{ route('pesanan.update', $pesanan->id) }}"
+          method="POST"
+          enctype="multipart/form-data">
         @csrf
         @method('PUT')
 
@@ -43,14 +45,36 @@
         <div>
             <label>Paket Laundry</label><br>
             <select name="paket" required>
-                <option value="Reguler" {{ old('paket', $pesanan->paket) == 'Reguler' ? 'selected' : '' }}>
+                <option value="Reguler"
+                    {{ old('paket', $pesanan->paket) == 'Reguler' ? 'selected' : '' }}>
                     Reguler
                 </option>
-                <option value="Express" {{ old('paket', $pesanan->paket) == 'Express' ? 'selected' : '' }}>
+                <option value="Express"
+                    {{ old('paket', $pesanan->paket) == 'Express' ? 'selected' : '' }}>
                     Express
                 </option>
             </select>
             @error('paket')
+                <div style="color:red">{{ $message }}</div>
+            @enderror
+        </div>
+        <br>
+
+        {{-- Kategori Laundry --}}
+        <div>
+            <label>Kategori Laundry</label><br>
+            <select name="category_id">
+                <option value="">-- Pilih Kategori --</option>
+
+                @foreach ($categories as $category)
+                    <option value="{{ $category->id }}"
+                        {{ old('category_id', $pesanan->category_id) == $category->id ? 'selected' : '' }}>
+                        {{ $category->nama }}
+                    </option>
+                @endforeach
+            </select>
+
+            @error('category_id')
                 <div style="color:red">{{ $message }}</div>
             @enderror
         </div>
@@ -79,10 +103,12 @@
         <div>
             <label>Status Pembayaran</label><br>
             <select name="status_pembayaran" required>
-                <option value="Belum Dibayar" {{ old('status_pembayaran', $pesanan->status_pembayaran) == 'Belum Dibayar' ? 'selected' : '' }}>
+                <option value="Belum Dibayar"
+                    {{ old('status_pembayaran', $pesanan->status_pembayaran) == 'Belum Dibayar' ? 'selected' : '' }}>
                     Belum Dibayar
                 </option>
-                <option value="Lunas" {{ old('status_pembayaran', $pesanan->status_pembayaran) == 'Lunas' ? 'selected' : '' }}>
+                <option value="Lunas"
+                    {{ old('status_pembayaran', $pesanan->status_pembayaran) == 'Lunas' ? 'selected' : '' }}>
                     Lunas
                 </option>
             </select>
@@ -112,6 +138,38 @@
             <label>Keterangan</label><br>
             <textarea name="keterangan" rows="4">{{ old('keterangan', $pesanan->keterangan) }}</textarea>
             @error('keterangan')
+                <div style="color:red">{{ $message }}</div>
+            @enderror
+        </div>
+        <br>
+
+        {{-- Lampiran --}}
+        <div>
+            <label>Lampiran Saat Ini</label><br>
+
+            @if ($pesanan->lampiran)
+                <a href="{{ asset('storage/' . $pesanan->lampiran) }}"
+                   target="_blank">
+                    Lihat Lampiran Sebelumnya
+                </a>
+            @else
+                <p>Belum ada lampiran.</p>
+            @endif
+        </div>
+        <br>
+
+        <div>
+            <label>Upload Lampiran Baru</label><br>
+            <input type="file"
+                   name="lampiran"
+                   accept=".jpg,.jpeg,.png,.pdf">
+
+            <small>
+                Format JPG, JPEG, PNG, atau PDF. Maksimal 5 MB.
+                Kosongkan jika tidak ingin mengganti lampiran lama.
+            </small>
+
+            @error('lampiran')
                 <div style="color:red">{{ $message }}</div>
             @enderror
         </div>
